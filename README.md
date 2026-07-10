@@ -16,6 +16,8 @@ Run the web demo in a container with `docker run -p 5000:5000 ghcr.io/santhoshtr
 
 Fonts tested: Manjari (traditional orthography, deep stacks), Noto Sans Malayalam.
 
+Licensed under the MIT License — see [LICENSE](LICENSE).
+
 ## How it works, from the ground up
 
 An LED dot-matrix strip is a grid of little lights. Each light can only be **on
