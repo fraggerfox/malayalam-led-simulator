@@ -12,6 +12,8 @@ Run the CLI with `uv run ledviz.py`.
 
 Run the web demo with `uv run python server.py`, then open http://127.0.0.1:5000.
 
+Run the web demo in a container with `docker run -p 5000:5000 ghcr.io/santhoshtr/malayalam-led-simulator`, then open http://localhost:5000. GitHub Actions builds and publishes that image on every push to the default branch; build locally with `docker build -t malayalam-led .`.
+
 Fonts tested: Manjari (traditional orthography, deep stacks), Noto Sans Malayalam.
 
 ## How it works, from the ground up
