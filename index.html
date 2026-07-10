@@ -197,7 +197,7 @@
           h: hEl.value,
           text: textEl.value,
         });
-        panel.src = "/render?" + params.toString();
+        panel.src = "render?" + params.toString();
       }
 
       function debounce(fn, ms) {
@@ -224,7 +224,7 @@
       render();
 
       // Pull the "How it works" section (rendered from the README) below the panel.
-      fetch("/explainer")
+      fetch("explainer")
         .then((r) => r.text())
         .then((html) => {
           document.getElementById("explainer").innerHTML = html;

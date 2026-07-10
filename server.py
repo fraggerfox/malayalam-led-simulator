@@ -5,10 +5,11 @@ Serves the single-page frontend and one endpoint that renders a panel PNG for a
 (font, height, text) request. All fonts are loaded once at startup.
 """
 
+import os
 import threading
 from pathlib import Path
 import markdown
-from flask import Flask, request, abort, Response, send_file, send_from_directory
+from flask import Flask, request, abort, Response, send_from_directory
 from ledviz import Font, panel_png
 
 BASE = Path(__file__).parent
@@ -18,6 +19,13 @@ FONTS = {
     "noto": "./fonts/NotoSansMalayalam-Regular.ttf",
 }
 H_MIN, H_MAX = 8, 40  # must match the slider range in index.html
+
+# To serve under a sub-path (e.g. behind a reverse proxy at /malayalam-led-server)
+# set BASE_PATH. It is injected as the page's <base href>, so the browser sends
+# every request with that prefix; the proxy is expected to STRIP the prefix, so
+# this app keeps serving its routes at the root. Empty = served at the root.
+_prefix = os.environ.get("BASE_PATH", "").strip().strip("/")
+BASE_HREF = f"/{_prefix}/" if _prefix else "/"
 
 app = Flask(__name__)
 
@@ -30,7 +38,10 @@ _render_lock = threading.Lock()
 
 @app.get("/")
 def index():
-    return send_file(BASE / "index.html")
+    # Inject <base href> so the page's relative URLs resolve under BASE_HREF.
+    html = (BASE / "index.html").read_text(encoding="utf-8")
+    html = html.replace("<head>", f'<head>\n    <base href="{BASE_HREF}" />', 1)
+    return Response(html, mimetype="text/html")
 
 
 @app.get("/explainer")

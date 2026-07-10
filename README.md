@@ -14,6 +14,8 @@ Run the web demo with `uv run python server.py`, then open http://127.0.0.1:5000
 
 Run the web demo in a container with `docker run -p 5000:5000 ghcr.io/santhoshtr/malayalam-led-simulator`, then open http://localhost:5000. GitHub Actions builds and publishes that image on every push to the default branch; build locally with `docker build -t malayalam-led .`.
 
+To serve it under a sub-path behind a reverse proxy (e.g. `https://host/malayalam-led-server`), set `BASE_PATH=/malayalam-led-server` and have the proxy strip that prefix before forwarding (nginx: `location /malayalam-led-server/ { proxy_pass http://…:5000/; }` — note both trailing slashes). `BASE_PATH` only sets the page's `<base href>`; the app keeps serving its routes at the root.
+
 Fonts tested: Manjari (traditional orthography, deep stacks), Noto Sans Malayalam.
 
 Licensed under the MIT License — see [LICENSE](LICENSE).
