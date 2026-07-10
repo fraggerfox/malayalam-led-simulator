@@ -2,17 +2,19 @@
 """Minimal Flask backend for the LED-strip demo.
 
 Serves the single-page frontend and one endpoint that renders a panel PNG for a
-(font, height, text) request. Both fonts are loaded once at startup.
+(font, height, text) request. All fonts are loaded once at startup.
 """
 
 import threading
 from pathlib import Path
-from flask import Flask, request, abort, Response, send_file
+import markdown
+from flask import Flask, request, abort, Response, send_file, send_from_directory
 from ledviz import Font, panel_png
 
 BASE = Path(__file__).parent
 FONTS = {
     "manjari": "./fonts/Manjari-Regular.ttf",
+    "manjari-thin": "./fonts/Manjari-Thin.ttf",
     "noto": "./fonts/NotoSansMalayalam-Regular.ttf",
 }
 H_MIN, H_MAX = 8, 40  # must match the slider range in index.html
@@ -29,6 +31,22 @@ _render_lock = threading.Lock()
 @app.get("/")
 def index():
     return send_file(BASE / "index.html")
+
+
+@app.get("/explainer")
+def explainer():
+    # Render the "How it works" section of the README so the page and the README
+    # stay in sync from a single source.
+    readme = (BASE / "README.md").read_text(encoding="utf-8")
+    start = readme.find("## How it works")
+    section = readme[start:] if start != -1 else ""
+    return Response(markdown.markdown(section), mimetype="text/html")
+
+
+@app.get("/docs/<path:filename>")
+def docs(filename):
+    # Serves images referenced by the README section (e.g. the illustration).
+    return send_from_directory(BASE / "docs", filename)
 
 
 @app.get("/render")

@@ -16,8 +16,6 @@ Fonts tested: Manjari (traditional orthography, deep stacks), Noto Sans Malayala
 
 ## How it works, from the ground up
 
-If the words "rasterization" and "1-bit mono" mean nothing to you, start here.
-
 An LED dot-matrix strip is a grid of little lights. Each light can only be **on
 or off** — there is no dimming, no shades of grey. To show a letter, the system
 has to decide, for every light in the grid, whether it is on or off. This tool

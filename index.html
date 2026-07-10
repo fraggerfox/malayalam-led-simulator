@@ -107,6 +107,36 @@
         display: block;
         border-radius: 6px;
       }
+      .explainer {
+        max-width: 60rem;
+        margin: 2.5rem auto 0;
+        color: #cbccd6;
+      }
+      .explainer h2 {
+        margin: 1.75rem 0 0.5rem;
+        font-size: 1.2rem;
+        color: var(--ink);
+      }
+      .explainer h3 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1.05rem;
+        color: var(--ink);
+      }
+      .explainer img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+      .explainer code {
+        padding: 0.1em 0.35em;
+        font-size: 0.9em;
+        background: #0f0f14;
+        border: 1px solid #2a2a34;
+        border-radius: 4px;
+      }
+      .explainer a {
+        color: var(--accent);
+      }
     </style>
   </head>
   <body>
@@ -129,6 +159,7 @@
           <legend>Font</legend>
           <div class="radios">
             <label><input type="radio" name="font" value="manjari" checked /> Manjari</label>
+            <label><input type="radio" name="font" value="manjari-thin" /> Manjari Thin</label>
             <label><input type="radio" name="font" value="noto" /> Noto Sans Malayalam</label>
           </div>
         </fieldset>
@@ -147,6 +178,8 @@
     <div class="viewport">
       <img id="panel" alt="LED panel rendering of the sample text" />
     </div>
+
+    <section class="explainer" id="explainer"></section>
 
     <script>
       const textEl = document.getElementById("text");
@@ -189,6 +222,13 @@
       }
 
       render();
+
+      // Pull the "How it works" section (rendered from the README) below the panel.
+      fetch("/explainer")
+        .then((r) => r.text())
+        .then((html) => {
+          document.getElementById("explainer").innerHTML = html;
+        });
     </script>
   </body>
 </html>
