@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Malayalam LED strip demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c0c10;
+        --panel: #16161c;
+        --ink: #e7e7ee;
+        --muted: #9a9aa8;
+        --accent: #ff3c28;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1.25rem;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 60rem;
+        margin: 0 auto;
+        display: grid;
+        gap: 1.5rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+      p.lede {
+        margin: 0;
+        color: var(--muted);
+      }
+      .controls {
+        display: grid;
+        gap: 1.25rem;
+        padding: 1.25rem;
+        background: var(--panel);
+        border-radius: 12px;
+      }
+      label,
+      legend {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+      }
+      textarea {
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 1.5rem;
+        line-height: 1.4;
+        color: var(--ink);
+        background: #0f0f14;
+        border: 1px solid #2a2a34;
+        border-radius: 8px;
+        resize: vertical;
+      }
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .radios {
+        display: flex;
+        gap: 1.5rem;
+      }
+      .radios label {
+        display: inline-flex;
+        gap: 0.4rem;
+        align-items: center;
+        margin: 0;
+        font-weight: 400;
+      }
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      input[type="range"] {
+        flex: 1;
+      }
+      output {
+        min-width: 5.5rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .viewport {
+        margin-top: 1.5rem;
+        overflow-x: auto;
+        padding: 0.5rem;
+        background: var(--panel);
+        border-radius: 12px;
+      }
+      #panel {
+        display: block;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Malayalam LED strip simulation</h1>
+        <p class="lede">
+          Edit the text, pick a font, and drag the slider to see how the sample
+          survives at a given strip height (H LEDs tall).
+        </p>
+      </header>
+
+      <section class="controls">
+        <div>
+          <label for="text">Sample text</label>
+          <textarea id="text" lang="ml">കേരളം ക ജ കു ല്ല ണ്ണു സ്ത്രീ</textarea>
+        </div>
+
+        <fieldset>
+          <legend>Font</legend>
+          <div class="radios">
+            <label><input type="radio" name="font" value="manjari" checked /> Manjari</label>
+            <label><input type="radio" name="font" value="noto" /> Noto Sans Malayalam</label>
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="h">Strip height</label>
+          <div class="slider-row">
+            <input type="range" id="h" min="8" max="40" step="1" value="20" />
+            <output id="hval" for="h">20 LEDs</output>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <div class="viewport">
+      <img id="panel" alt="LED panel rendering of the sample text" />
+    </div>
+
+    <script>
+      const textEl = document.getElementById("text");
+      const hEl = document.getElementById("h");
+      const hVal = document.getElementById("hval");
+      const panel = document.getElementById("panel");
+
+      function selectedFont() {
+        return document.querySelector('input[name="font"]:checked').value;
+      }
+
+      function render() {
+        const params = new URLSearchParams({
+          font: selectedFont(),
+          h: hEl.value,
+          text: textEl.value,
+        });
+        panel.src = "/render?" + params.toString();
+      }
+
+      function debounce(fn, ms) {
+        let timer;
+        return () => {
+          clearTimeout(timer);
+          timer = setTimeout(fn, ms);
+        };
+      }
+
+      const debouncedRender = debounce(render, 200);
+
+      // Text and slider fire rapidly, so debounce the network render; keep the
+      // numeric readout instant for feedback.
+      textEl.addEventListener("input", debouncedRender);
+      hEl.addEventListener("input", () => {
+        hVal.textContent = hEl.value + " LEDs";
+        debouncedRender();
+      });
+      for (const radio of document.querySelectorAll('input[name="font"]')) {
+        radio.addEventListener("change", render);
+      }
+
+      render();
+    </script>
+  </body>
+</html>

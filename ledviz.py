@@ -7,6 +7,7 @@ mono, and drawn as a grid of round LEDs. Edit HEIGHTS / SAMPLE and re-run to
 eyeball legibility. Output: out/*.png.
 """
 
+import io
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -83,6 +84,8 @@ def strip_bitmap(font, text, H):
     buffer.add_str(text)
     buffer.guess_segment_properties()
     hb.shape(hb_font, buffer, {})
+    if not buffer.glyph_infos:  # empty input shapes to nothing → blank strip
+        return np.zeros((H, 1), bool)
 
     canvas_width = int(H * len(text) * 0.9) + 40
     panel = np.zeros((H, canvas_width), bool)
@@ -114,10 +117,21 @@ def strip_bitmap(font, text, H):
     return panel[:, : inked_cols.max() + 3] if len(inked_cols) else panel
 
 
+def _blit_leds(draw, bitmap, ox, oy, dot, gap):
+    """Paint one boolean bitmap as a grid of round LEDs, top-left corner at (ox, oy)."""
+    cell = dot + gap
+    for row in range(bitmap.shape[0]):
+        for col in range(bitmap.shape[1]):
+            cx = ox + col * cell
+            cy = oy + row * cell
+            color = (255, 60, 40) if bitmap[row, col] else (30, 30, 36)
+            draw.ellipse([cx, cy, cx + dot, cy + dot], fill=color)
+
+
 def draw_led(bitmaps_with_labels, out, dot=14, gap=4, margin=30, label_h=34):
     """Draw each labelled bitmap as a grid of round LEDs and save to `out`."""
-    max_cols = max(bitmap.shape[1] for bitmap, _ in bitmaps_with_labels)
     cell = dot + gap
+    max_cols = max(bitmap.shape[1] for bitmap, _ in bitmaps_with_labels)
     width = margin * 2 + max_cols * cell
     total_height = margin
     for bitmap, _ in bitmaps_with_labels:
@@ -128,14 +142,22 @@ def draw_led(bitmaps_with_labels, out, dot=14, gap=4, margin=30, label_h=34):
     for bitmap, label in bitmaps_with_labels:
         draw.text((margin, y), label, fill=(180, 180, 190))
         y += label_h
-        for row in range(bitmap.shape[0]):
-            for col in range(bitmap.shape[1]):
-                cx = margin + col * cell
-                cy = y + row * cell
-                color = (255, 60, 40) if bitmap[row, col] else (30, 30, 36)
-                draw.ellipse([cx, cy, cx + dot, cy + dot], fill=color)
+        _blit_leds(draw, bitmap, margin, y, dot, gap)
         y += bitmap.shape[0] * cell + 24
     image.save(out)
+
+
+def panel_png(font, text, H, dot=10, gap=3, margin=12):
+    """Render a single LED panel for (font, text, H) and return PNG bytes."""
+    bitmap = strip_bitmap(font, text, H)
+    cell = dot + gap
+    width = margin * 2 + bitmap.shape[1] * cell
+    height = margin * 2 + bitmap.shape[0] * cell
+    image = Image.new("RGB", (width, height), (12, 12, 16))
+    _blit_leds(ImageDraw.Draw(image), bitmap, margin, margin, dot, gap)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 if __name__ == "__main__":
