@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+__pycache__/
+*.pyc
+out/
+.plans/
+led_heights_*.png
+Dockerfile
+.dockerignore
