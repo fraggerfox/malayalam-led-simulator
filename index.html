@@ -137,6 +137,27 @@
       .explainer a {
         color: var(--accent);
       }
+      .explainer table {
+        border-collapse: collapse;
+        margin: 1.2em 0;
+        width: 100%;
+        font-size: 0.92em;
+      }
+      .explainer th,
+      .explainer td {
+        border: 1px solid #2a2a34;
+        padding: 0.5em 0.7em;
+        text-align: left;
+        vertical-align: top;
+      }
+      .explainer th {
+        background: #14141b;
+        color: var(--accent);
+      }
+      .explainer tbody tr:nth-child(even),
+      .explainer tr:nth-child(even) {
+        background: #101015;
+      }
     </style>
   </head>
   <body>
@@ -161,6 +182,17 @@
             <label><input type="radio" name="font" value="manjari" checked /> Manjari</label>
             <label><input type="radio" name="font" value="manjari-thin" /> Manjari Thin</label>
             <label><input type="radio" name="font" value="noto" /> Noto Sans Malayalam</label>
+            <label><input type="radio" name="font" value="manjaripixel" /> Manjari (Pixel)</label>
+            <label><input type="radio" name="font" value="notosansmalayalampixel" /> Noto Sans Malayalam (Pixel)</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Rendering</legend>
+          <div class="radios">
+            <label><input type="radio" name="scaling" value="corpus" checked /> Uniform fit</label>
+            <label><input type="radio" name="scaling" value="font" /> Self-scaled outline</label>
+            <label><input type="radio" name="scaling" value="pixel" /> Native pixel font</label>
           </div>
         </fieldset>
 
@@ -187,15 +219,16 @@
       const hVal = document.getElementById("hval");
       const panel = document.getElementById("panel");
 
-      function selectedFont() {
-        return document.querySelector('input[name="font"]:checked').value;
+      function selectedRadio(name) {
+        return document.querySelector(`input[name="${name}"]:checked`).value;
       }
 
       function render() {
         const params = new URLSearchParams({
-          font: selectedFont(),
+          font: selectedRadio("font"),
           h: hEl.value,
           text: textEl.value,
+          scaling: selectedRadio("scaling"),
         });
         panel.src = "render?" + params.toString();
       }
@@ -217,7 +250,9 @@
         hVal.textContent = hEl.value + " LEDs";
         debouncedRender();
       });
-      for (const radio of document.querySelectorAll('input[name="font"]')) {
+      for (const radio of document.querySelectorAll(
+        'input[name="font"], input[name="scaling"]'
+      )) {
         radio.addEventListener("change", render);
       }
 
